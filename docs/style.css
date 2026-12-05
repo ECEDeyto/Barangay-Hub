@@ -59,4 +59,5 @@ details[open] summary{margin-bottom:12px}
 .timeline li::before{content:"";position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--brand)}
 .timeline small{color:var(--muted);display:block}
 @media(min-width:761px){.detail{inset:0 0 0 auto;width:460px;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12)}.detail>#detail-body{margin-top:58px}}
+
 [hidden]{display:none !important}

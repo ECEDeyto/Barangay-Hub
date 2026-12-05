@@ -28,7 +28,7 @@ def reset_database():
 class FakeWeather:
     """A tiny local stand-in for api.open-meteo.com (the sandbox has no internet)."""
 
-    def __init__(self):
+    def __init__(self, kind="open-meteo"):
         self.mode, self.hits, self.delay = "ok", 0, 0
         outer = self
 
@@ -38,7 +38,14 @@ class FakeWeather:
                 if outer.delay: time.sleep(outer.delay)
                 if outer.mode == "error":
                     self.send_response(500); self.end_headers(); return
-                if outer.mode == "garbage":
+                if outer.mode == "429":
+                    self.send_response(429); self.end_headers(); return
+                if kind == "met":
+                    payload = json.dumps({"properties": {"timeseries": [{"time": "2026-12-05T12:00:00Z", "data": {
+                        "instant": {"details": {"air_temperature": 27.1, "wind_speed": 3.0}},
+                        "next_1_hours": {"summary": {"symbol_code": "lightrain_day"},
+                                         "details": {"precipitation_amount": 0.4}}}}]}}).encode()
+                elif outer.mode == "garbage":
                     payload = b"<html>not json</html>"
                 elif outer.mode == "range":
                     payload = json.dumps({"current": {"temperature_2m": 9999, "precipitation": 0,
@@ -63,6 +70,6 @@ class FakeWeather:
 
 def make_app(db, weather_url, **extra):
     env = {"JWT_SECRET": SECRET, "STAFF_INVITE_CODE": STAFF_CODE, "ALLOWED_ORIGINS": ORIGIN,
-           "RATE_LIMIT_PER_MIN": "1000", "WEATHER_URL": weather_url}
+           "RATE_LIMIT_PER_MIN": "1000", "WEATHER_URL": weather_url, "WEATHER_BACKUP_URL": ""}
     env.update(extra)
     return create_app(env=env, db=db)

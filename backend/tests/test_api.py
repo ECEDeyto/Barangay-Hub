@@ -342,6 +342,44 @@ class IntegrationTests(Base):
             self.wx.mode = mode
             self.assertIsNone(wx.fetch_current(self.wx.url, "14.1", "121.1"), mode)
 
+    def test_TC41_backup_weather_source_is_used_when_the_primary_is_rate_limited(self):
+        backup = FakeWeather("met")
+        try:
+            self.wx.mode = "429"
+            got = wx.fetch_current(self.wx.url, "14.1", "121.1", backup_url=backup.url)
+            self.assertEqual(got["source"], "met.no")
+            self.assertEqual(got["summary"], "Light rain")
+            self.assertEqual(got["temperature_c"], 27.1)
+            self.assertEqual(got["wind_kmh"], 10.8)
+            app = make_app(self.db, self.wx.url, WEATHER_BACKUP_URL=backup.url)
+            c = app.test_client()
+            self.assertEqual(c.post("/api/auth/register", json={"email": "wanda@x.co", "full_name": "Wanda Cruz",
+                             "password": PW}).status_code, 201)
+            h = {"Authorization": "Bearer " + c.post("/api/auth/login", json={"email": "wanda@x.co",
+                 "password": PW}).get_json()["token"]}
+            self.assertEqual(c.get("/api/weather", headers=h).get_json()["weather"]["source"], "met.no")
+        finally:
+            backup.stop()
+
+    def test_TC42_no_weather_when_both_sources_fail(self):
+        backup = FakeWeather("met")
+        try:
+            self.wx.mode = backup.mode = "429"
+            self.assertIsNone(wx.fetch_current(self.wx.url, "14.1", "121.1", backup_url=backup.url))
+        finally:
+            backup.stop()
+
+    def test_TC43_a_failing_source_is_not_hammered(self):
+        self.wx.mode = "429"
+        app = make_app(self.db, self.wx.url)
+        c = app.test_client()
+        c.post("/api/auth/register", json={"email": "nina@x.co", "full_name": "Nina Cruz", "password": PW})
+        h = {"Authorization": "Bearer " + c.post("/api/auth/login", json={"email": "nina@x.co",
+             "password": PW}).get_json()["token"]}
+        for _ in range(5):
+            self.assertIsNone(c.get("/api/weather", headers=h).get_json()["weather"])
+        self.assertEqual(self.wx.hits, 1)
+
     def test_TC36_slow_weather_service_times_out(self):
         self.wx.delay = 1.0
         start = time.time()

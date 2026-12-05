@@ -39,7 +39,8 @@ def create_app(env=None, db=None, weather_fetch=None):
     if weather_fetch is None:
         url = env.get("WEATHER_URL", "https://api.open-meteo.com/v1/forecast")
         lat, lon = env.get("WEATHER_LAT", "14.1078"), env.get("WEATHER_LON", "121.1414")
-        weather_fetch = lambda: wx.fetch_current(url, lat, lon)
+        backup = env.get("WEATHER_BACKUP_URL", "https://api.met.no/weatherapi/locationforecast/2.0/compact")
+        weather_fetch = lambda: wx.fetch_current(url, lat, lon, backup_url=backup or None)
     weather = wx.CachedWeather(weather_fetch, ttl=int(env.get("WEATHER_TTL_S", "600")))
 
     # ---- schema is created on first use, so a cold database never blocks startup ----
