@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.onrender.com http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0b5d5b">
+<title>Barangay Request Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">B</span><div><strong>Barangay Request Hub</strong><small>Request and tracking system</small></div></div>
+  <div id="who" class="who" hidden><span id="who-name"></span><button id="logout" class="ghost">Log out</button></div>
+</header>
+<div id="waking" class="notice warn" role="status" hidden>Waking up the server. The free plan can take up to a minute for the first request.</div>
+<div id="msg" class="notice" role="status" hidden></div>
+
+<main>
+<section id="view-auth" hidden>
+  <div class="card auth">
+    <div class="tabs" role="tablist">
+      <button id="tab-login" class="tab on" role="tab">Log in</button>
+      <button id="tab-register" class="tab" role="tab">Create account</button>
+    </div>
+    <form id="form-login" autocomplete="on">
+      <label>E-mail<input id="l-email" type="email" required autocomplete="username" maxlength="254"></label>
+      <label>Password<input id="l-pass" type="password" required autocomplete="current-password" maxlength="128"></label>
+      <button class="primary" type="submit">Log in</button>
+    </form>
+    <form id="form-register" autocomplete="on" hidden>
+      <label>Full name<input id="r-name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label>E-mail<input id="r-email" type="email" required autocomplete="username" maxlength="254"></label>
+      <label>Password<input id="r-pass" type="password" required minlength="15" maxlength="128" autocomplete="new-password"><small>At least 15 characters. A short phrase of three or four words works well.</small></label>
+      <label class="check"><input id="r-staff" type="checkbox"> I am barangay staff</label>
+      <label id="r-code-wrap" hidden>Staff invitation code<input id="r-code" maxlength="64" autocomplete="off"></label>
+      <button class="primary" type="submit">Create account</button>
+    </form>
+  </div>
+</section>
+
+<section id="view-app" hidden>
+  <div id="weather" class="card weather" hidden></div>
+
+  <div id="citizen-box" hidden>
+    <details class="card" id="new-wrap">
+      <summary>New request</summary>
+      <form id="form-new">
+        <label>Type of request<select id="n-cat"></select></label>
+        <label>Short title<input id="n-title" required minlength="3" maxlength="100"></label>
+        <label>Details<textarea id="n-desc" required minlength="10" maxlength="2000" rows="4"></textarea></label>
+        <label>Where? (street, purok, landmark)<input id="n-loc" required minlength="3" maxlength="200"></label>
+        <button class="primary" type="submit">Send request</button>
+      </form>
+    </details>
+  </div>
+
+  <div id="staff-box" hidden>
+    <div id="stats" class="stats"></div>
+  </div>
+
+  <div class="toolbar">
+    <h2 id="list-title">Requests</h2>
+    <div class="filters">
+      <input id="f-q" type="search" placeholder="Search title" maxlength="100" aria-label="Search title">
+      <select id="f-status" aria-label="Filter by status"></select>
+    </div>
+  </div>
+  <div id="list" class="list" aria-live="polite"></div>
+</section>
+
+<aside id="detail" class="detail" hidden aria-label="Request details">
+  <button id="close" class="close" aria-label="Close">&times;</button>
+  <div id="detail-body"></div>
+</aside>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
