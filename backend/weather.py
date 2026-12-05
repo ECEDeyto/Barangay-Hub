@@ -40,7 +40,7 @@ def fetch_current(url, lat, lon, timeout=5):
                 "observed_at": str(cur.get("time", ""))[:25],
                 "source": "open-meteo.com"}
     except Exception as exc:  # noqa: BLE001 - the integration must never break the app
-        log.warning("weather lookup failed: %s", type(exc).__name__)
+        log.warning("weather lookup failed: %s: %s", type(exc).__name__, str(exc)[:120])
         return None
 
 
